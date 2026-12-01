@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proposal Letter — Love Window</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #fdf6ec;
+      --bg-blush: #fce8ef;
+      --pink-main: #ff6b9d;
+      --pink-dark: #e0487c;
+      --pink-light: #ffd6e5;
+      --window-border: #e88aa8;
+      --text-dark: #3b232d;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Quicksand', sans-serif;
+      color: var(--text-dark);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 182, 206, 0.35), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(255, 214, 170, 0.35), transparent 45%),
+        linear-gradient(160deg, var(--bg-cream), var(--bg-blush));
+      overflow: hidden;
+      padding: 20px;
+      position: relative;
+    }
+
+    /* Ambient floating background sparkles/hearts */
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .bg-heart {
+      position: absolute;
+      color: rgba(255, 107, 157, 0.22);
+      font-size: 1.25rem;
+      animation: driftUp 9s linear infinite;
+    }
+
+    @keyframes driftUp {
+      0% {
+        transform: translateY(105vh) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-10vh) rotate(25deg);
+        opacity: 0;
+      }
+    }
+
+    /* Stage 1: Envelope + Ring */
+    .envelope-stage {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      transition: opacity 0.45s ease, transform 0.45s var(--ease-out);
+    }
+
+    .envelope-stage.hidden {
+      opacity: 0;
+      transform: scale(0.9) translateY(-12px);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .content-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: floatContent 2.6s ease-in-out infinite;
+    }
+
+    @keyframes floatContent {
+      0%, 100% {
+        transform: translateY(0px) scale(1);
+      }
+      50% {
+        transform: translateY(-10px) scale(1.015);
+      }
+    }
+
+    .envelope-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      outline: none;
+      position: relative;
+      filter: drop-shadow(0 14px 24px rgba(224, 72, 124, 0.22));
+      transition: transform 0.25s var(--ease-out);
+    }
+
+    .envelope-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .envelope-btn:active {
+      transform: scale(0.97);
+    }
+
+    .envelope-box {
+      width: 240px;
+      height: 155px;
+      background: linear-gradient(180deg, #ff9ebb 0%, #ff7aa6 100%);
+      border: 3px solid #d94b7d;
+      border-radius: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Bottom & side folds */
+    .envelope-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(32deg, #f56495 50%, transparent 50.5%),
+        linear-gradient(-32deg, #f56495 50%, transparent 50.5%);
+      z-index: 2;
+    }
+
+    /* Top flap */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 86px;
+      background: linear-gradient(180deg, #ffb3ca 0%, #ff85ae 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-top: 3px solid #d94b7d;
+      transform-origin: top center;
+      transition: transform 0.5s var(--ease-out);
+      z-index: 3;
+    }
+
+    .envelope-btn:hover .envelope-flap {
+      transform: rotateX(28deg);
+    }
+
+    .seal-heart {
+      position: absolute;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 34px;
+      background: #fff;
+      border: 2.5px solid #d94b7d;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--pink-dark);
+      font-size: 16px;
+      z-index: 4;
+      box-shadow: 0 4px 10px rgba(217, 75, 125, 0.25);
+    }
+
+    .surprise-label {
+      margin-top: 14px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--pink-dark);
+      letter-spacing: 0.3px;
+    }
+
+    /* Gold/pink ring below envelope */
+    .ring-motif {
+      width: 78px;
+      height: 26px;
+      border: 5px solid #f4b942;
+      border-radius: 50%;
+      box-shadow:
+        0 4px 0 #d49622,
+        0 10px 18px rgba(212, 150, 34, 0.25);
+      position: relative;
+      margin-top: 4px;
+    }
+
+    .ring-gem {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 14px;
+      background: #ff6b9d;
+      border: 2px solid #fff5f8;
+      transform: translateX(-50%) rotate(45deg);
+      box-shadow: 0 0 8px rgba(255, 107, 157, 0.7);
+    }
+
+    .hint-text {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #8b5a6b;
+      text-align: center;
+    }
+
+    /* Stage 2: Retro Pixel LOVE Window */
+    .window {
+      position: relative;
+      z-index: 2;
+      width: min(92vw, 370px);
+      background: #fff9fb;
+      border: 3px solid var(--window-border);
+      border-radius: 14px;
+      box-shadow:
+        0 18px 40px rgba(210, 80, 125, 0.2),
+        inset 0 0 0 2px #ffe3ec;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.82);
+      transition:
+        opacity 0.35s ease,
+        transform 0.4s var(--ease-out),
+        visibility 0.35s ease;
+    }
+
+    .window.open {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+    }
+
+    /* Title bar with gingham/checkered pink vibe */
+    .title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: repeating-linear-gradient(
+        45deg,
+        #ffb8d0,
+        #ffb8d0 8px,
+        #ffa1c1 8px,
+        #ffa1c1 16px
+      );
+      border-bottom: 3px solid var(--window-border);
+    }
+
+    .win-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.72rem;
+      color: #6e1d3b;
+      letter-spacing: 1px;
+    }
+
+    .win-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .win-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 2px solid #9c385c;
+      background: #fff0f5;
+    }
+
+    .win-body {
+      padding: 22px 20px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background:
+        radial-gradient(#ffd6e5 1.2px, transparent 1.2px);
+      background-size: 16px 16px;
+    }
+
+    .question-text {
+      font-size: 1.18rem;
+      font-weight: 700;
+      line-height: 1.4;
+      color: #4a1e2f;
+      margin-bottom: 16px;
+    }
+
+    .cat-art {
+      width: 136px;
+      height: 136px;
+      margin-bottom: 18px;
+      animation: catBounce 2s ease-in-out infinite;
+    }
+
+    @keyframes catBounce {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      min-height: 64px;
+      position: relative;
+    }
+
+    .btn-yes {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.8rem;
+      color: #ffffff;
+      background: linear-gradient(180deg, #ff79a8 0%, #e84880 100%);
+      border: 3px solid #9e1f4c;
+      border-radius: 10px;
+      padding: 13px 22px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #9e1f4c;
+      transition: transform 0.22s var(--ease-out), box-shadow 0.15s ease;
+      z-index: 2;
+    }
+
+    .btn-yes:hover {
+      filter: brightness(1.05);
+    }
+
+    .btn-yes:active {
+      transform: translateY(3px) scale(var(--yes-scale, 1));
+      box-shadow: 0 2px 0 #9e1f4c;
+    }
+
+    .btn-no {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.72rem;
+      color: #6e3549;
+      background: #ffe6ef;
+      border: 2.5px solid #c97b96;
+      border-radius: 10px;
+      padding: 11px 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #c97b96;
+      transition: transform 0.2s var(--ease-out), opacity 0.25s ease;
+    }
+
+    /* Celebration state */
+    .celebration {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: popIn 0.4s var(--ease-out);
+    }
+
+    .celebration.active {
+      display: flex;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.85);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .yay-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #d6336c;
+    }
+
+    .yay-sub {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #5c2a3d;
+    }
+
+    .reset-link {
+      margin-top: 8px;
+      background: none;
+      border: none;
+      color: #9e4766;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-decor" id="bgDecor" aria-hidden="true"></div>
+
+  <!-- Envelope Proposal View -->
+  <main class="envelope-stage" id="envelopeStage">
+    <div class="content-wrap">
+      <button class="envelope-btn" id="openEnvelopeBtn" type="button" aria-label="Open love letter">
+        <div class="envelope-box">
+          <div class="envelope-flap"></div>
+        </div>
+        <div class="seal-heart">♥</div>
+      </button>
+      <div class="surprise-label">A Little Surprise ♥</div>
+    </div>
+
+    <div class="ring-motif" aria-hidden="true">
+      <div class="ring-gem"></div>
+    </div>
+    <p class="hint-text">Tap or click the envelope to open</p>
+  </main>
+
+  <!-- Retro Pixel LOVE Window -->
+  <section class="window" id="loveWindow" role="dialog" aria-labelledby="winHeading">
+    <div class="title-bar">
+      <span class="win-title">LOVE</span>
+      <div class="win-controls" aria-hidden="true">
+        <span class="win-dot"></span>
+        <span class="win-dot"></span>
+      </div>
+    </div>
+
+    <div class="win-body">
+      <div id="proposalContent">
+        <h1 class="question-text" id="winHeading">Sl nh ot?</h1>
+
+        <!-- Pixel-style Black Cat Holding a Heart (SVG) -->
+        <svg class="cat-art" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-label="Cute pixel cat holding a heart">
+          <!-- Ears -->
+          <rect x="3" y="2" width="2" height="2" fill="#231c24" />
+          <rect x="11" y="2" width="2" height="2" fill="#231c24" />
+          <rect x="3" y="4" width="10" height="6" fill="#231c24" />
+          <!-- Inner ear blush -->
+          <rect x="3" y="3" width="1" height="1" fill="#ff8fab" />
+          <rect x="12" y="3" width="1" height="1" fill="#ff8fab" />
+          <!-- Eyes -->
+          <rect x="5" y="6" width="2" height="2" fill="#ffffff" />
+          <rect x="9" y="6" width="2" height="2" fill="#ffffff" />
+          <rect x="6" y="7" width="1" height="1" fill="#231c24" />
+          <rect x="10" y="7" width="1" height="1" fill="#231c24" />
+          <!-- Cheeks -->
+          <rect x="4" y="8" width="1" height="1" fill="#ff7597" />
+          <rect x="11" y="8" width="1" height="1" fill="#ff7597" />
+          <!-- Body -->
+          <rect x="4" y="10" width="8" height="4" fill="#231c24" />
+          <rect x="3" y="11" width="1" height="2" fill="#231c24" />
+          <rect x="12" y="11" width="1" height="2" fill="#231c24" />
+          <!-- Pixel Heart held in paws -->
+          <rect x="6" y="10" width="1" height="1" fill="#ff2e63" />
+          <rect x="9" y="10" width="1" height="1" fill="#ff2e63" />
+          <rect x="5" y="11" width="6" height="2" fill="#ff4d79" />
+          <rect x="6" y="13" width="4" height="1" fill="#ff2e63" />
+          <rect x="7" y="14" width="2" height="1" fill="#d91e4f" />
+        </svg>
+
+        <div class="btn-row" id="btnRow">
+          <button class="btn-yes" id="yesBtn" type="button">YES</button>
+          <button class="btn-no" id="noBtn" type="button">NO</button>
+        </div>
+      </div>
+
+      <div class="celebration" id="celebrationView">
+        <p class="yay-title">B krr sl o ♡</p>
+        <p class="yay-sub">Nh dg tha yg sl nh!</p>
+        <button class="reset-link" id="replayBtn" type="button">Replay from envelope</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const openEnvelopeBtn = document.getElementById('openEnvelopeBtn');
+    const envelopeStage = document.getElementById('envelopeStage');
+    const loveWindow = document.getElementById('loveWindow');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const proposalContent = document.getElementById('proposalContent');
+    const celebrationView = document.getElementById('celebrationView');
+    const replayBtn = document.getElementById('replayBtn');
+    const bgDecor = document.getElementById('bgDecor');
+
+    const noPhrases = [
+      'NO',
+      'SURE?',
+      'REALLY?',
+      'THINK!',
+      'PLS ♡',
+      'NOPE'
+    ];
+
+    let noClickCount = 0;
+    let yesScale = 1;
+
+    // Populate floating background hearts
+    for (let i = 0; i < 14; i++) {
+      const heart = document.createElement('span');
+      heart.className = 'bg-heart';
+      heart.textContent = i % 2 === 0 ? '♡' : '✦';
+      heart.style.left = `${Math.random() * 100}%`;
+      heart.style.animationDelay = `${Math.random() * 9}s`;
+      heart.style.animationDuration = `${7 + Math.random() * 6}s`;
+      bgDecor.appendChild(heart);
+    }
+
+    openEnvelopeBtn.addEventListener('click', () => {
+      envelopeStage.classList.add('hidden');
+      setTimeout(() => {
+        loveWindow.classList.add('open');
+      }, 220);
+    });
+
+    noBtn.addEventListener('click', () => {
+      noClickCount++;
+      yesScale = Math.min(1.65, 1 + noClickCount * 0.12);
+      yesBtn.style.setProperty('--yes-scale', yesScale);
+      yesBtn.style.transform = `scale(${yesScale})`;
+
+      noBtn.textContent = noPhrases[noClickCount % noPhrases.length];
+      const noScale = Math.max(0.65, 1 - noClickCount * 0.07);
+      const offsetX = (noClickCount % 2 === 0 ? -1 : 1) * Math.min(36, noClickCount * 9);
+      noBtn.style.transform = `translateX(${offsetX}px) scale(${noScale})`;
+    });
+
+    yesBtn.addEventListener('click', () => {
+      proposalContent.style.display = 'none';
+      celebrationView.classList.add('active');
+    });
+
+    replayBtn.addEventListener('click', () => {
+      noClickCount = 0;
+      yesScale = 1;
+      yesBtn.style.transform = 'scale(1)';
+      noBtn.textContent = 'NO';
+      noBtn.style.transform = 'none';
+
+      celebrationView.classList.remove('active');
+      proposalContent.style.display = 'block';
+      loveWindow.classList.remove('open');
+
+      setTimeout(() => {
+        envelopeStage.classList.remove('hidden');
+      }, 260);
+    });
+  </script>
+</body>
+</html>
